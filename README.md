@@ -85,11 +85,16 @@ default. Register a command with the same name to replace one, or pass
 ## Options
 
 `WithUser`, `WithHost`, `WithPath`, `WithPrompt`, `WithWelcome`,
-`WithoutBuiltins`, `WithMouse`. Pass options to `New` for every terminal, or
+`WithoutBuiltins`, `WithMouse`, `WithSuggestions`. Pass options to `New` for every terminal, or
 to `Model`/`Run` for one terminal, e.g. the SSH user's name per session.
 
 `WithPrompt(func(State) string)` renders the prompt: the last line goes in
 front of the cursor, earlier lines go above it.
+
+`WithSuggestions(func(values map[string]any) []string)` adds whole-line
+suggestions, such as `"connect pc-1"`, to the command names. It runs when the
+terminal starts and after every command, so a command can store something in
+`Session.Values` and have it suggested from then on.
 
 ## Examples
 

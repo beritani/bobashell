@@ -14,6 +14,11 @@ type State struct {
 // above the input.
 type PromptFunc func(State) string
 
+// SuggestFunc returns extra input suggestions, as whole lines such as
+// "connect pc-1", from the terminal's Values (see Session.Values). The input
+// suggests a line once what has been typed is a prefix of it.
+type SuggestFunc func(values map[string]any) []string
+
 // Option configures a Shell or a single terminal.
 type Option func(*config)
 
@@ -23,6 +28,7 @@ type config struct {
 	welcome  string
 	builtins bool
 	mouse    bool
+	suggest  SuggestFunc
 }
 
 func defaultConfig() config {
@@ -51,6 +57,11 @@ func WithWelcome(text string) Option { return func(c *config) { c.welcome = text
 
 // WithoutBuiltins skips registering help, clear, history and exit.
 func WithoutBuiltins() Option { return func(c *config) { c.builtins = false } }
+
+// WithSuggestions adds suggestions to the command names. fn runs when the
+// terminal starts and again after every command, so suggestions can follow
+// what commands store in Session.Values.
+func WithSuggestions(fn SuggestFunc) Option { return func(c *config) { c.suggest = fn } }
 
 // WithMouse turns mouse-wheel scrolling on or off (on by default). While it is
 // on, most terminals need shift+drag to select text.

@@ -301,3 +301,37 @@ func TestInterrupt(t *testing.T) {
 		t.Errorf("screen:\n%s", got)
 	}
 }
+
+func TestSuggestionsFromValues(t *testing.T) {
+	sh := New(WithSuggestions(func(values map[string]any) []string {
+		hosts, _ := values["hosts"].([]string)
+		out := make([]string, 0, len(hosts))
+		for _, h := range hosts {
+			out = append(out, "ssh "+h)
+		}
+		return out
+	}))
+	sh.AddCommand(echoCommand, func() *cobra.Command {
+		return &cobra.Command{Use: "scan", RunE: func(cmd *cobra.Command, _ []string) error {
+			From(cmd).Values["hosts"] = []string{"pc-1", "pc-2"}
+			return nil
+		}}
+	})
+	h := newHarness(t, sh)
+
+	has := func(s string) bool {
+		for _, got := range h.m.input.AvailableSuggestions() {
+			if got == s {
+				return true
+			}
+		}
+		return false
+	}
+	if !has("echo") || has("ssh pc-1") {
+		t.Fatalf("before scan, suggestions = %q", h.m.input.AvailableSuggestions())
+	}
+	h.typeLine("scan")
+	if !has("echo") || !has("ssh pc-1") || !has("ssh pc-2") {
+		t.Fatalf("after scan, suggestions = %q", h.m.input.AvailableSuggestions())
+	}
+}

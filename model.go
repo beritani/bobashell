@@ -20,6 +20,7 @@ type Model struct {
 	cfg      config
 	commands map[string]Factory
 	infos    []CommandInfo
+	names    []string // command names and aliases, the base suggestions
 	state    State
 	values   map[string]any
 
@@ -72,18 +73,30 @@ func newModel(cfg config, commands map[string]Factory, infos []CommandInfo) *Mod
 	for name := range commands {
 		names = append(names, name)
 	}
-	in.SetSuggestions(names)
 
 	m := &Model{
 		cfg:      cfg,
 		commands: commands,
 		infos:    infos,
+		names:    names,
 		state:    cfg.state,
 		values:   map[string]any{},
 		input:    in,
 	}
 	m.setPrompt()
+	m.setSuggestions()
 	return m
+}
+
+// setSuggestions sets the input's suggestions: the command names, plus any
+// from the WithSuggestions function.
+func (m *Model) setSuggestions() {
+	if m.cfg.suggest == nil {
+		m.input.SetSuggestions(m.names)
+		return
+	}
+	extra := m.cfg.suggest(m.values)
+	m.input.SetSuggestions(append(append(make([]string, 0, len(m.names)+len(extra)), m.names...), extra...))
 }
 
 // State returns the terminal's current state.
@@ -299,6 +312,9 @@ func (m *Model) finishCommand(msg commandDoneMsg) tea.Cmd {
 	s := msg.session
 	m.state = s.State
 	m.setPrompt()
+	if m.cfg.suggest != nil {
+		m.setSuggestions() // the command may have changed Values
+	}
 
 	cmds := []tea.Cmd{}
 	if s.model != nil && msg.err == nil {
