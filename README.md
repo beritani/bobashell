@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="bobashell" width="420">
+</p>
+
 # bobashell
 
 A terminal emulator for [Bubble Tea](https://github.com/charmbracelet/bubbletea).
@@ -6,6 +10,8 @@ you a `tea.Model` that behaves like an interactive shell: a prompt, history,
 tab completion, scrollback, streaming output, ctrl+c, and commands that can
 take over the screen with their own Bubble Tea model. Run it locally or serve
 it over SSH with [Wish](https://github.com/charmbracelet/wish).
+
+![bobashell demo](assets/demo.gif)
 
 ```go
 sh := bobashell.New(
