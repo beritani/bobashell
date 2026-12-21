@@ -108,3 +108,7 @@ terminal starts and after every command, so a command can store something in
 go run ./examples/basic   # in this terminal
 go run ./examples/ssh     # then: ssh -p 23234 localhost
 ```
+
+## License
+
+[MIT](LICENSE)
